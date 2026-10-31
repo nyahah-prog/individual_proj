@@ -3,7 +3,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Traits\ApiResponses;
+use App\Models\Resource;
+use Illuminate\Http\Request;
 
+// LESSON 5 - API RESPONSE
 Route::get('/ping', function () {
     return (new class {
         use ApiResponses;
@@ -20,4 +23,11 @@ Route::get('/ping', function () {
             );
         }
     })->run();
+});
+
+// LESSON 6 - GET ALL RESOURCES
+Route::get('/resources', function (Request $request) {
+    return Resource::query()
+        ->with('user:id,name')
+        ->get();
 });
