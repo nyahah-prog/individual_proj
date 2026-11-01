@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('resource_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->text('purpose')->nullable();
             $table->string('status')->default('pending');
             $table->timestamps();
         });

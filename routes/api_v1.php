@@ -3,6 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\RequestersController;
 use App\Http\Controllers\Api\ReservationController;
 
 // ==========================================
@@ -11,13 +12,11 @@ use App\Http\Controllers\Api\ReservationController;
 
 Route::prefix('auth')->group(function () {
 
-    // Register
     Route::post('/register', [
         AuthController::class,
         'register'
     ]);
 
-    // Login
     Route::post('/login', [
         AuthController::class,
         'login'
@@ -31,22 +30,22 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:api')->group(function () {
 
+    // ======================================
     // AUTHENTICATION
+    // ======================================
+
     Route::prefix('auth')->group(function () {
 
-        // Current authenticated user
         Route::get('/me', [
             AuthController::class,
             'me'
         ]);
 
-        // Logout — revoke current token
         Route::post('/logout', [
             AuthController::class,
             'logout'
         ]);
 
-        // Refresh — generate new token
         Route::post('/refresh', [
             AuthController::class,
             'refresh'
@@ -55,20 +54,31 @@ Route::middleware('auth:api')->group(function () {
     });
 
     // ======================================
-    // RESERVATION MANAGEMENT SYSTEM
+    // RESERVATION MANAGEMENT
     // ======================================
 
-    // GET all reservations (paginated)
+    // List reservations with pagination
     Route::get('/reservations', [
         ReservationController::class,
         'index'
     ])->name('reservations.index');
 
-    // GET a single reservation
+    // View reservation details
     Route::get('/reservations/{id}', [
         ReservationController::class,
         'show'
-    ])->whereNumber('id')
-      ->name('reservations.show');
+    ])
+    ->whereNumber('id')
+    ->name('reservations.show');
+
+    // ======================================
+    // REQUESTER MANAGEMENT
+    // ======================================
+
+    // Read-only requester directory
+    Route::apiResource(
+        'requesters',
+        RequestersController::class
+    )->only(['index', 'show']);
 
 });

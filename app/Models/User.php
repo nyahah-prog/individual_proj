@@ -37,6 +37,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Resource::class);
     }
 
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
     public function getJWTIdentifier()
     {
         return $this->getKey();

@@ -13,6 +13,7 @@ class Reservation extends Model
     protected $fillable = [
         'resource_id',
         'user_id',
+        'purpose',
         'status',
     ];
 
