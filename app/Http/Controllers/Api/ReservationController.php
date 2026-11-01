@@ -2,27 +2,48 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\V1\APIController;
 use App\Http\Resources\V1\ReservationResource;
 use App\Models\Reservation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class ReservationController extends Controller
+class ReservationController extends APIController
 {
     public function index(Request $request): JsonResponse
     {
         $query = Reservation::query();
 
-        // Regular users can only see their reservations.
-        if (!in_array($request->user()->role, ['staff', 'admin'])) {
-            $query->where('user_id', $request->user()->id);
+        // Regular users can view only their own reservations.
+        // Staff and Admin can view all reservations.
+        if (!in_array(
+            $request->user()->role,
+            ['staff', 'admin'],
+            true
+        )) {
+            $query->where(
+                'user_id',
+                $request->user()->id
+            );
         }
 
-        $reservations = $query->latest()->paginate(15);
+        // Optional requester relationship.
+        if ($this->include('user')) {
+            $query->with('user');
+        }
+
+        // Optional reserved resource relationship.
+        if ($this->include('resource')) {
+            $query->with('resource');
+        }
+
+        $reservations = $query
+            ->latest()
+            ->paginate(15);
 
         return response()->json([
             'message' => 'Reservations retrieved successfully',
+
             'data' => ReservationResource::collection(
                 $reservations
             )->resolve(),
@@ -45,23 +66,40 @@ class ReservationController extends Controller
         ]);
     }
 
-    public function show(Request $request, int $id): JsonResponse
-    {
+    public function show(
+        Request $request,
+        int $id
+    ): JsonResponse {
         $reservation = Reservation::findOrFail($id);
 
+        // Owner, Staff, or Admin only.
         abort_unless(
-            (int) $reservation->user_id === (int) $request->user()->id ||
-            in_array($request->user()->role, ['staff', 'admin']),
+            (int) $reservation->user_id ===
+                (int) $request->user()->id ||
+            in_array(
+                $request->user()->role,
+                ['staff', 'admin'],
+                true
+            ),
             403,
             'You are not authorized to view this reservation.'
         );
 
-        // Load requester information for the detail page.
-        $reservation->load('user');
+        // Optional requester data.
+        if ($this->include('user')) {
+            $reservation->load('user');
+        }
+
+        // Optional resource data.
+        if ($this->include('resource')) {
+            $reservation->load('resource');
+        }
 
         return response()->json([
             'message' => 'Reservation retrieved successfully',
-            'data' => (new ReservationResource($reservation))->resolve(),
+            'data' => (new ReservationResource(
+                $reservation
+            ))->resolve(),
         ]);
     }
 }

@@ -14,10 +14,10 @@ class ReservationResource extends JsonResource
             'id' => $this->id,
 
             'attributes' => [
-                'resource' => $this->resource_id,
+                'resource_id' => $this->resource_id,
                 'status' => $this->status,
 
-                // Show purpose only on reservation details.
+                // Lesson 10: Purpose only on detail endpoint.
                 'purpose' => $this->when(
                     $request->routeIs('reservations.show'),
                     $this->purpose
@@ -27,22 +27,31 @@ class ReservationResource extends JsonResource
                 'updatedAt' => $this->updated_at,
             ],
 
-            // Only show requester if relationship is loaded.
-            'relationships' => [
+            'includes' => [
+                // Only included when ?include=user.
                 'requester' => $this->whenLoaded(
                     'user',
                     fn () => $this->user ? [
-                        'type' => 'user',
                         'id' => $this->user->id,
                         'name' => $this->user->name,
+                    ] : null
+                ),
+
+                // Only included when ?include=resource.
+                'resource' => $this->whenLoaded(
+                    'resource',
+                    fn () => $this->resource ? [
+                        'id' => $this->resource->id,
+                        'name' => $this->resource->name,
                     ] : null
                 ),
             ],
 
             'links' => [
-                'self' => route('reservations.show', [
-                    'id' => $this->id,
-                ]),
+                'self' => route(
+                    'reservations.show',
+                    ['id' => $this->id]
+                ),
             ],
         ];
     }
