@@ -14,26 +14,29 @@ class ReservationResource extends JsonResource
             'id' => $this->id,
 
             'attributes' => [
-                'resource' => $this->resource,
+                'resource' => $this->resource_id,
+                'status' => $this->status,
 
-                // Show purpose only in reservation details
+                // Show purpose only on reservation details.
                 'purpose' => $this->when(
                     $request->routeIs('reservations.show'),
-                    fn () => $this->purpose
+                    $this->purpose
                 ),
 
-                'status' => $this->status,
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
             ],
 
+            // Only show requester if relationship is loaded.
             'relationships' => [
-                'requester' => [
-                    'data' => [
+                'requester' => $this->whenLoaded(
+                    'user',
+                    fn () => $this->user ? [
                         'type' => 'user',
-                        'id' => $this->user_id,
-                    ],
-                ],
+                        'id' => $this->user->id,
+                        'name' => $this->user->name,
+                    ] : null
+                ),
             ],
 
             'links' => [

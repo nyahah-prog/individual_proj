@@ -14,19 +14,15 @@ class ReservationController extends Controller
     {
         $query = Reservation::query();
 
-        // Users can view only their own reservations.
-        // Staff and Admin can view all reservations.
+        // Regular users can only see their reservations.
         if (!in_array($request->user()->role, ['staff', 'admin'])) {
             $query->where('user_id', $request->user()->id);
         }
 
-        $reservations = $query
-            ->latest()
-            ->paginate(15);
+        $reservations = $query->latest()->paginate(15);
 
         return response()->json([
             'message' => 'Reservations retrieved successfully',
-
             'data' => ReservationResource::collection(
                 $reservations
             )->resolve(),
@@ -53,13 +49,15 @@ class ReservationController extends Controller
     {
         $reservation = Reservation::findOrFail($id);
 
-        // Only the owner, Staff, or Admin can view details.
         abort_unless(
-            $reservation->user_id === $request->user()->id ||
+            (int) $reservation->user_id === (int) $request->user()->id ||
             in_array($request->user()->role, ['staff', 'admin']),
             403,
             'You are not authorized to view this reservation.'
         );
+
+        // Load requester information for the detail page.
+        $reservation->load('user');
 
         return response()->json([
             'message' => 'Reservation retrieved successfully',
