@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\V1\APIController;
+use App\Http\Filters\V1\ReservationFilter;
 use App\Http\Resources\V1\ReservationResource;
 use App\Models\Reservation;
 use Illuminate\Http\JsonResponse;
@@ -10,8 +11,13 @@ use Illuminate\Http\Request;
 
 class ReservationController extends APIController
 {
-    public function index(Request $request): JsonResponse
-    {
+    /**
+     * Display a listing of reservations with filters.
+     */
+    public function index(
+        Request $request,
+        ReservationFilter $filters
+    ): JsonResponse {
         $query = Reservation::query();
 
         // Regular users can view only their own reservations.
@@ -37,9 +43,14 @@ class ReservationController extends APIController
             $query->with('resource');
         }
 
+        // Apply reservation filters.
+        $query->filter($filters);
+
+        // Order and paginate filtered reservations.
         $reservations = $query
             ->latest()
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         return response()->json([
             'message' => 'Reservations retrieved successfully',
@@ -66,6 +77,9 @@ class ReservationController extends APIController
         ]);
     }
 
+    /**
+     * Display a specific reservation.
+     */
     public function show(
         Request $request,
         int $id
