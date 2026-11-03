@@ -12,12 +12,14 @@ use Illuminate\Http\Request;
 class ReservationController extends APIController
 {
     /**
-     * Display a listing of reservations with filters.
+     * Display all accessible reservations
+     * with filtering, sorting, and pagination.
      */
     public function index(
         Request $request,
         ReservationFilter $filters
     ): JsonResponse {
+
         $query = Reservation::query();
 
         // Regular users can view only their own reservations.
@@ -43,12 +45,20 @@ class ReservationController extends APIController
             $query->with('resource');
         }
 
-        // Apply reservation filters.
+        /**
+         * Apply filtering and sorting.
+         *
+         * Examples:
+         * ?status=pending
+         * ?sort=status
+         * ?sort=-createdAt
+         * ?sort=status,-createdAt
+         * ?status=pending&sort=-createdAt
+         */
         $query->filter($filters);
 
-        // Order and paginate filtered reservations.
+        // Paginate filtered and sorted reservations.
         $reservations = $query
-            ->latest()
             ->paginate(15)
             ->withQueryString();
 
@@ -84,9 +94,10 @@ class ReservationController extends APIController
         Request $request,
         int $id
     ): JsonResponse {
+
         $reservation = Reservation::findOrFail($id);
 
-        // Owner, Staff, or Admin only.
+        // Only owner, Staff, or Admin can access.
         abort_unless(
             (int) $reservation->user_id ===
                 (int) $request->user()->id ||
@@ -111,6 +122,7 @@ class ReservationController extends APIController
 
         return response()->json([
             'message' => 'Reservation retrieved successfully',
+
             'data' => (new ReservationResource(
                 $reservation
             ))->resolve(),

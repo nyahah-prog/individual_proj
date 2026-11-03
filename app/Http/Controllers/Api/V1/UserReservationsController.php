@@ -14,8 +14,8 @@ class UserReservationsController extends APIController
     /**
      * GET /api/v1/users/{user}/reservations
      *
-     * Display reservations that belong to a user.
-     * Supports filters from Topic 12.
+     * Display reservations belonging to one user.
+     * Supports filtering, sorting, and pagination.
      */
     public function index(
         Request $request,
@@ -26,7 +26,7 @@ class UserReservationsController extends APIController
         // Get authenticated user.
         $authenticatedUser = $request->user();
 
-        // Only owner, staff, and admin can access.
+        // Only owner, Staff, or Admin can access.
         abort_unless(
             (int) $authenticatedUser->id === (int) $user->id ||
             in_array(
@@ -38,26 +38,33 @@ class UserReservationsController extends APIController
             'You are not authorized to view these reservations.'
         );
 
-        // Get only reservations of the selected user.
+        // Get reservations belonging to selected user.
         $query = Reservation::query()
             ->where('user_id', $user->id);
 
-        // Optional user relationship.
+        // Optional requester relationship.
         if ($this->include('user')) {
             $query->with('user');
         }
 
-        // Optional resource relationship.
+        // Optional reserved resource relationship.
         if ($this->include('resource')) {
             $query->with('resource');
         }
 
-        // Apply filters from Topic 12.
+        /**
+         * Apply reservation filters and sorting.
+         *
+         * Examples:
+         * ?status=pending
+         * ?sort=status
+         * ?sort=-createdAt
+         * ?status=pending&sort=-createdAt
+         */
         $query->filter($filters);
 
-        // Sort and paginate results.
+        // Paginate using the sorting from QueryFilter.
         $reservations = $query
-            ->latest()
             ->paginate(15)
             ->withQueryString();
 

@@ -2,39 +2,65 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Resources\V1\RequesterResource;
+use App\Http\Filters\V1\RequesterFilter;
+use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class RequestersController extends APIController
 {
-    public function index(Request $request): JsonResponse
-    {
-        // Directory is restricted to Staff and Admin.
+    /**
+     * Display a listing of requesters.
+     *
+     * Supports:
+     * - Filtering
+     * - Sorting
+     * - Pagination
+     * - Optional relationships
+     */
+    public function index(
+        Request $request,
+        RequesterFilter $filters
+    ): JsonResponse {
+
+        $authenticatedUser = $request->user();
+
+        // Only Staff and Admin can view the requester list.
         abort_unless(
             in_array(
-                $request->user()->role,
+                $authenticatedUser->role,
                 ['staff', 'admin'],
                 true
             ),
-            403
+            403,
+            'You are not authorized to view requesters.'
         );
 
+        // Get users who have reservations.
         $query = User::query()
             ->whereHas('reservations');
 
+        // Optional reservations relationship.
         if ($this->include('reservations')) {
             $query->with('reservations');
         }
 
-        $requesters = $query->paginate(15);
+        // Apply requester filters and sorting.
+        $query->filter($filters);
+
+        // Paginate results.
+        $requesters = $query
+            ->paginate(15)
+            ->withQueryString();
 
         return response()->json([
             'message' => 'Requesters retrieved successfully',
-            'data' => RequesterResource::collection(
+
+            'data' => UserResource::collection(
                 $requesters
             )->resolve(),
+
             'links' => [
                 'first' => $requesters->url(1),
                 'last' => $requesters->url(
@@ -43,6 +69,7 @@ class RequestersController extends APIController
                 'prev' => $requesters->previousPageUrl(),
                 'next' => $requesters->nextPageUrl(),
             ],
+
             'meta' => [
                 'current_page' => $requesters->currentPage(),
                 'last_page' => $requesters->lastPage(),
@@ -52,28 +79,38 @@ class RequestersController extends APIController
         ]);
     }
 
+    /**
+     * Display a specific requester.
+     */
     public function show(
         Request $request,
         User $requester
     ): JsonResponse {
+
+        $authenticatedUser = $request->user();
+
+        // Owner, Staff, or Admin only.
         abort_unless(
-            (int) $request->user()->id ===
+            (int) $authenticatedUser->id ===
                 (int) $requester->id ||
             in_array(
-                $request->user()->role,
+                $authenticatedUser->role,
                 ['staff', 'admin'],
                 true
             ),
-            403
+            403,
+            'You are not authorized to view this requester.'
         );
 
+        // Optional reservations relationship.
         if ($this->include('reservations')) {
             $requester->load('reservations');
         }
 
         return response()->json([
             'message' => 'Requester retrieved successfully',
-            'data' => (new RequesterResource(
+
+            'data' => (new UserResource(
                 $requester
             ))->resolve(),
         ]);

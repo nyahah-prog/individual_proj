@@ -6,6 +6,9 @@ use DateTimeImmutable;
 
 class ReservationFilter extends QueryFilter
 {
+    /**
+     * Allowed filtering parameters.
+     */
     protected array $allowedFilters = [
         'status',
         'resourceId',
@@ -14,7 +17,23 @@ class ReservationFilter extends QueryFilter
         'createdAt',
     ];
 
-    // Filter reservations by status
+    /**
+     * Allowed sorting fields.
+     * Public API names => Database columns.
+     */
+    protected array $sortable = [
+        'id' => 'id',
+        'status' => 'status',
+        'resourceId' => 'resource_id',
+        'userId' => 'user_id',
+        'purpose' => 'purpose',
+        'createdAt' => 'created_at',
+        'updatedAt' => 'updated_at',
+    ];
+
+    /**
+     * Filter reservations by status.
+     */
     protected function status(string $value): void
     {
         $statuses = array_values(array_filter(
@@ -23,27 +42,42 @@ class ReservationFilter extends QueryFilter
         ));
 
         if (!empty($statuses)) {
-            $this->builder->whereIn('status', $statuses);
+            $this->builder->whereIn(
+                'status',
+                $statuses
+            );
         }
     }
 
-    // Filter by resource ID
+    /**
+     * Filter reservations by resource ID.
+     */
     protected function resourceId(string $value): void
     {
         if (ctype_digit($value)) {
-            $this->builder->where('resource_id', $value);
+            $this->builder->where(
+                'resource_id',
+                $value
+            );
         }
     }
 
-    // Filter by user ID
+    /**
+     * Filter reservations by user ID.
+     */
     protected function userId(string $value): void
     {
         if (ctype_digit($value)) {
-            $this->builder->where('user_id', $value);
+            $this->builder->where(
+                'user_id',
+                $value
+            );
         }
     }
 
-    // Search by reservation purpose
+    /**
+     * Search reservations by purpose.
+     */
     protected function purpose(string $value): void
     {
         $this->builder->where(
@@ -53,10 +87,15 @@ class ReservationFilter extends QueryFilter
         );
     }
 
-    // Filter by creation date or date range
+    /**
+     * Filter by creation date or date range.
+     */
     protected function createdAt(string $value): void
     {
-        $dates = array_map('trim', explode(',', $value));
+        $dates = array_map(
+            'trim',
+            explode(',', $value)
+        );
 
         if (
             count($dates) === 1 &&
@@ -77,11 +116,22 @@ class ReservationFilter extends QueryFilter
             $dates[0] <= $dates[1]
         ) {
             $this->builder
-                ->whereDate('created_at', '>=', $dates[0])
-                ->whereDate('created_at', '<=', $dates[1]);
+                ->whereDate(
+                    'created_at',
+                    '>=',
+                    $dates[0]
+                )
+                ->whereDate(
+                    'created_at',
+                    '<=',
+                    $dates[1]
+                );
         }
     }
 
+    /**
+     * Validate date format YYYY-MM-DD.
+     */
     private function validDate(string $value): bool
     {
         $date = DateTimeImmutable::createFromFormat(
