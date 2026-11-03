@@ -1,9 +1,9 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\RequestersController;
+use App\Http\Controllers\Api\V1\UserReservationsController;
 use App\Http\Controllers\Api\ReservationController;
 
 // ==========================================
@@ -57,7 +57,7 @@ Route::middleware('auth:api')->group(function () {
     // RESERVATION MANAGEMENT
     // ======================================
 
-    // List reservations with pagination
+    // List reservations with filtering and pagination
     Route::get('/reservations', [
         ReservationController::class,
         'index'
@@ -70,6 +70,18 @@ Route::middleware('auth:api')->group(function () {
     ])
     ->whereNumber('id')
     ->name('reservations.show');
+
+    // ======================================
+    // TOPIC 13 — NESTED RESERVATIONS
+    // ======================================
+
+    // Get reservations belonging to a specific user
+    // GET /api/v1/users/{user}/reservations
+    // Supports filters from Topic 12
+    Route::apiResource(
+        'users.reservations',
+        UserReservationsController::class
+    )->only(['index']);
 
     // ======================================
     // REQUESTER MANAGEMENT
