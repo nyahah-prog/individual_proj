@@ -1,11 +1,11 @@
 
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\RequestersController;
+use App\Http\Controllers\Api\V1\ReservationController;
 use App\Http\Controllers\Api\V1\UserReservationsController;
-use App\Http\Controllers\Api\ReservationController;
+use Illuminate\Support\Facades\Route;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -15,12 +15,12 @@ Route::prefix('auth')->group(function () {
 
     Route::post('/register', [
         AuthController::class,
-        'register'
+        'register',
     ]);
 
     Route::post('/login', [
         AuthController::class,
-        'login'
+        'login',
     ]);
 
 });
@@ -39,17 +39,17 @@ Route::middleware('auth:api')->group(function () {
 
         Route::get('/me', [
             AuthController::class,
-            'me'
+            'me',
         ]);
 
         Route::post('/logout', [
             AuthController::class,
-            'logout'
+            'logout',
         ]);
 
         Route::post('/refresh', [
             AuthController::class,
-            'refresh'
+            'refresh',
         ]);
 
     });
@@ -61,22 +61,21 @@ Route::middleware('auth:api')->group(function () {
     // List reservations with filters and sorting.
     Route::get('/reservations', [
         ReservationController::class,
-        'index'
+        'index',
     ])->name('reservations.index');
 
     // Topic 15: Create a new reservation.
     Route::post('/reservations', [
         ReservationController::class,
-        'store'
+        'store',
     ])->name('reservations.store');
 
     // View a single reservation.
-    Route::get('/reservations/{id}', [
+    Route::get('/reservations/{reservation}', [
         ReservationController::class,
-        'show'
+        'show',
     ])
-    ->whereNumber('id')
-    ->name('reservations.show');
+        ->name('reservations.show');
 
     // ======================================
     // NESTED RESERVATIONS

@@ -50,7 +50,7 @@ class ReservationResource extends JsonResource
             'links' => [
                 'self' => route(
                     'reservations.show',
-                    ['id' => $this->id]
+                    ['reservation' => $this->id]
                 ),
             ],
         ];

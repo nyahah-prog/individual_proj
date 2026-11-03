@@ -27,6 +27,8 @@ abstract class BaseReservationRequest extends FormRequest
         return [
             'resource_id' => $attributes['resourceId'],
             'purpose' => $attributes['purpose'],
+            'user_id' => $validated['data']['relationships']['user']['data']['id']
+                ?? null,
         ];
     }
 }
