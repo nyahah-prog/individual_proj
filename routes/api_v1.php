@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -57,13 +58,19 @@ Route::middleware('auth:api')->group(function () {
     // RESERVATION MANAGEMENT
     // ======================================
 
-    // List reservations with filtering and pagination
+    // List reservations with filters and sorting.
     Route::get('/reservations', [
         ReservationController::class,
         'index'
     ])->name('reservations.index');
 
-    // View reservation details
+    // Topic 15: Create a new reservation.
+    Route::post('/reservations', [
+        ReservationController::class,
+        'store'
+    ])->name('reservations.store');
+
+    // View a single reservation.
     Route::get('/reservations/{id}', [
         ReservationController::class,
         'show'
@@ -72,12 +79,9 @@ Route::middleware('auth:api')->group(function () {
     ->name('reservations.show');
 
     // ======================================
-    // TOPIC 13 — NESTED RESERVATIONS
+    // NESTED RESERVATIONS
     // ======================================
 
-    // Get reservations belonging to a specific user
-    // GET /api/v1/users/{user}/reservations
-    // Supports filters from Topic 12
     Route::apiResource(
         'users.reservations',
         UserReservationsController::class
@@ -87,7 +91,6 @@ Route::middleware('auth:api')->group(function () {
     // REQUESTER MANAGEMENT
     // ======================================
 
-    // Read-only requester directory
     Route::apiResource(
         'requesters',
         RequestersController::class

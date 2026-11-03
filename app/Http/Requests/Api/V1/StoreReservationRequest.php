@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Requests\Api\V1;
+
+class StoreReservationRequest extends BaseReservationRequest
+{
+    /**
+     * Validation rules for creating a reservation.
+     */
+    public function rules(): array
+    {
+        return [
+            'data' => [
+                'required',
+                'array',
+            ],
+
+            'data.type' => [
+                'required',
+                'in:reservations',
+            ],
+
+            'data.attributes' => [
+                'required',
+                'array',
+            ],
+
+            'data.attributes.resourceId' => [
+                'required',
+                'integer',
+                'exists:resources,id',
+            ],
+
+            'data.attributes.purpose' => [
+                'required',
+                'string',
+                'min:3',
+                'max:255',
+            ],
+        ];
+    }
+
+    /**
+     * Custom validation messages.
+     */
+    public function messages(): array
+    {
+        return [
+            'data.required' =>
+                'The data field is required.',
+
+            'data.type.required' =>
+                'The reservation type is required.',
+
+            'data.type.in' =>
+                'The type must be reservations.',
+
+            'data.attributes.required' =>
+                'Reservation attributes are required.',
+
+            'data.attributes.resourceId.required' =>
+                'Please select a resource.',
+
+            'data.attributes.resourceId.integer' =>
+                'The resource ID must be an integer.',
+
+            'data.attributes.resourceId.exists' =>
+                'The selected resource does not exist.',
+
+            'data.attributes.purpose.required' =>
+                'Please provide a reservation purpose.',
+
+            'data.attributes.purpose.min' =>
+                'The purpose must contain at least 3 characters.',
+
+            'data.attributes.purpose.max' =>
+                'The purpose must not exceed 255 characters.',
+        ];
+    }
+}

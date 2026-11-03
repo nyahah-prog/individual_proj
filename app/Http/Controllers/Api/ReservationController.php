@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\V1\APIController;
 use App\Http\Filters\V1\ReservationFilter;
+use App\Http\Requests\Api\V1\StoreReservationRequest;
 use App\Http\Resources\V1\ReservationResource;
 use App\Models\Reservation;
 use Illuminate\Http\JsonResponse;
@@ -12,8 +13,10 @@ use Illuminate\Http\Request;
 class ReservationController extends APIController
 {
     /**
-     * Display all accessible reservations
-     * with filtering, sorting, and pagination.
+     * GET /api/v1/reservations
+     *
+     * Display reservations with filtering,
+     * sorting and pagination.
      */
     public function index(
         Request $request,
@@ -22,8 +25,8 @@ class ReservationController extends APIController
 
         $query = Reservation::query();
 
-        // Regular users can view only their own reservations.
-        // Staff and Admin can view all reservations.
+        // Regular users only see their own reservations.
+        // Staff and Admin can see all reservations.
         if (!in_array(
             $request->user()->role,
             ['staff', 'admin'],
@@ -40,24 +43,14 @@ class ReservationController extends APIController
             $query->with('user');
         }
 
-        // Optional reserved resource relationship.
+        // Optional resource relationship.
         if ($this->include('resource')) {
             $query->with('resource');
         }
 
-        /**
-         * Apply filtering and sorting.
-         *
-         * Examples:
-         * ?status=pending
-         * ?sort=status
-         * ?sort=-createdAt
-         * ?sort=status,-createdAt
-         * ?status=pending&sort=-createdAt
-         */
+        // Apply filtering and sorting.
         $query->filter($filters);
 
-        // Paginate filtered and sorted reservations.
         $reservations = $query
             ->paginate(15)
             ->withQueryString();
@@ -88,6 +81,45 @@ class ReservationController extends APIController
     }
 
     /**
+     * POST /api/v1/reservations
+     *
+     * Create a new reservation.
+     */
+    public function store(
+        StoreReservationRequest $request
+    ): JsonResponse {
+
+        // Create a reservation for the logged-in user.
+        // user_id is automatically set by the relationship.
+        $reservation = $request->user()
+            ->reservations()
+            ->create([
+                ...$request->mappedAttributes(),
+                'status' => 'pending',
+            ]);
+
+        // URL of the newly created reservation.
+        $location = route(
+            'reservations.show',
+            ['id' => $reservation->id]
+        );
+
+        return response()->json([
+            'message' => 'Reservation created successfully',
+
+            'data' => (new ReservationResource(
+                $reservation
+            ))->resolve(),
+
+            'links' => [
+                'self' => $location,
+            ],
+        ], 201)->header('Location', $location);
+    }
+
+    /**
+     * GET /api/v1/reservations/{id}
+     *
      * Display a specific reservation.
      */
     public function show(
@@ -97,7 +129,7 @@ class ReservationController extends APIController
 
         $reservation = Reservation::findOrFail($id);
 
-        // Only owner, Staff, or Admin can access.
+        // Owner, Staff, or Admin only.
         abort_unless(
             (int) $reservation->user_id ===
                 (int) $request->user()->id ||
