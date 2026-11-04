@@ -25,7 +25,7 @@ Route::prefix('auth')->group(function () {
 });
 
 // ==========================================
-// PROTECTED ROUTES - JWT REQUIRED
+// PROTECTED ROUTES — JWT REQUIRED
 // ==========================================
 
 Route::middleware('auth:api')->group(function () {
@@ -69,8 +69,8 @@ Route::middleware('auth:api')->group(function () {
         'store',
     ])->name('reservations.store');
 
-    // GET - View reservation details.
-    Route::get('/reservations/{reservation}', [
+    // GET - View single reservation.
+    Route::get('/reservations/{id}', [
         ReservationController::class,
         'show',
     ])
@@ -85,17 +85,25 @@ Route::middleware('auth:api')->group(function () {
         ->whereNumber('id')
         ->name('reservations.destroy');
 
-    // ======================================
-    // TOPIC 17 - PUT RESERVATIONS
-    // ======================================
-
-    // PUT - Replace reservation attributes.
+    // PUT - Replace reservation.
     Route::put('/reservations/{id}', [
         ReservationController::class,
         'replace',
     ])
         ->whereNumber('id')
         ->name('reservations.replace');
+
+    // ======================================
+    // TOPIC 18 — PATCH RESERVATIONS
+    // ======================================
+
+    // PATCH - Partially update reservation.
+    Route::patch('/reservations/{id}', [
+        ReservationController::class,
+        'update',
+    ])
+        ->whereNumber('id')
+        ->name('reservations.update');
 
     // ======================================
     // NESTED RESERVATIONS

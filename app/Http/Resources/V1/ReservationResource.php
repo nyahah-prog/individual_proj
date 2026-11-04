@@ -19,7 +19,12 @@ class ReservationResource extends JsonResource
 
                 // Lesson 10: Purpose only on detail endpoint.
                 'purpose' => $this->when(
-                    $request->routeIs('reservations.show'),
+                    $request->routeIs(
+                        'reservations.show',
+                        'reservations.store',
+                        'reservations.replace',
+                        'reservations.update'
+                    ),
                     $this->purpose
                 ),
 
@@ -50,7 +55,7 @@ class ReservationResource extends JsonResource
             'links' => [
                 'self' => route(
                     'reservations.show',
-                    ['reservation' => $this->id]
+                    ['id' => $this->id]
                 ),
             ],
         ];
