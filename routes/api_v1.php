@@ -25,7 +25,7 @@ Route::prefix('auth')->group(function () {
 });
 
 // ==========================================
-// PROTECTED ROUTES — JWT REQUIRED
+// PROTECTED ROUTES - JWT REQUIRED
 // ==========================================
 
 Route::middleware('auth:api')->group(function () {
@@ -57,32 +57,27 @@ Route::middleware('auth:api')->group(function () {
     // RESERVATION MANAGEMENT
     // ======================================
 
-    // GET - List reservations with filtering,
-    // sorting and pagination.
+    // GET - List reservations.
     Route::get('/reservations', [
         ReservationController::class,
         'index',
     ])->name('reservations.index');
 
-    // POST - Create a new reservation.
+    // POST - Create reservation.
     Route::post('/reservations', [
         ReservationController::class,
         'store',
     ])->name('reservations.store');
 
-    // GET - View a specific reservation.
-    Route::get('/reservations/{id}', [
+    // GET - View reservation details.
+    Route::get('/reservations/{reservation}', [
         ReservationController::class,
         'show',
     ])
         ->whereNumber('id')
         ->name('reservations.show');
 
-    // ======================================
-    // TOPIC 16 — DELETE RESERVATIONS
-    // ======================================
-
-    // DELETE - Delete an existing reservation.
+    // DELETE - Delete reservation.
     Route::delete('/reservations/{id}', [
         ReservationController::class,
         'destroy',
@@ -91,10 +86,21 @@ Route::middleware('auth:api')->group(function () {
         ->name('reservations.destroy');
 
     // ======================================
+    // TOPIC 17 - PUT RESERVATIONS
+    // ======================================
+
+    // PUT - Replace reservation attributes.
+    Route::put('/reservations/{id}', [
+        ReservationController::class,
+        'replace',
+    ])
+        ->whereNumber('id')
+        ->name('reservations.replace');
+
+    // ======================================
     // NESTED RESERVATIONS
     // ======================================
 
-    // GET - Reservations belonging to one user.
     Route::apiResource(
         'users.reservations',
         UserReservationsController::class
@@ -104,7 +110,6 @@ Route::middleware('auth:api')->group(function () {
     // REQUESTER MANAGEMENT
     // ======================================
 
-    // Read-only requester directory.
     Route::apiResource(
         'requesters',
         RequestersController::class

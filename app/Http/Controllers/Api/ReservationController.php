@@ -1,7 +1,9 @@
 <?php
+
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\ReservationFilter;
+use App\Http\Requests\Api\V1\ReplaceReservationRequest;
 use App\Http\Requests\Api\V1\StoreReservationRequest;
 use App\Http\Resources\V1\ReservationResource;
 use App\Models\Reservation;
@@ -23,9 +25,8 @@ class ReservationController extends APIController
 
         $query = Reservation::query();
 
-        // Users can view only their own reservations.
-        // Staff and Admin can view all reservations.
-        if (!in_array(
+        // Regular users can only view their records.
+        if (! in_array(
             $request->user()->role,
             ['staff', 'admin'],
             true
@@ -45,7 +46,7 @@ class ReservationController extends APIController
             $query->with('resource');
         }
 
-        // Apply filters and sorting.
+        // Apply filtering and sorting.
         $query->filter($filters);
 
         $reservations = $query
@@ -80,7 +81,7 @@ class ReservationController extends APIController
     /**
      * POST /api/v1/reservations
      *
-     * Create a reservation.
+     * Create a new reservation.
      */
     public function store(
         StoreReservationRequest $request
@@ -88,7 +89,7 @@ class ReservationController extends APIController
 
         $attributes = $request->mappedAttributes();
 
-        // Create reservation for the authenticated user.
+        // Create for the authenticated user.
         $reservation = $request->user()
             ->reservations()
             ->create([
@@ -118,7 +119,7 @@ class ReservationController extends APIController
     /**
      * GET /api/v1/reservations/{id}
      *
-     * View a reservation.
+     * View a specific reservation.
      */
     public function show(
         Request $request,
@@ -127,7 +128,7 @@ class ReservationController extends APIController
 
         $reservation = Reservation::findOrFail($id);
 
-        // Only Owner, Staff or Admin.
+        // Only owner, Staff or Admin.
         abort_unless(
             (int) $reservation->user_id ===
                 (int) $request->user()->id ||
@@ -160,39 +161,77 @@ class ReservationController extends APIController
     /**
      * DELETE /api/v1/reservations/{id}
      *
-     * Delete an existing reservation.
+     * Delete a reservation.
      */
-   
-/**
- * DELETE /api/v1/reservations/{id}
- *
- * Delete a reservation.
- */
-public function destroy(
-    Request $request,
-    int $id
-): JsonResponse {
+    public function destroy(
+        Request $request,
+        int $id
+    ): JsonResponse {
 
-    // Find reservation or return 404.
-    $reservation = Reservation::findOrFail($id);
+        $reservation = Reservation::findOrFail($id);
 
-    // Only owner, Staff or Admin may delete.
-    abort_unless(
-        (int) $reservation->user_id ===
-            (int) $request->user()->id ||
-        in_array(
-            $request->user()->role,
-            ['staff', 'admin'],
-            true
-        ),
-        403,
-        'You are not authorized to delete this reservation.'
-    );
+        // Only owner, Staff or Admin.
+        abort_unless(
+            (int) $reservation->user_id ===
+                (int) $request->user()->id ||
+            in_array(
+                $request->user()->role,
+                ['staff', 'admin'],
+                true
+            ),
+            403,
+            'You are not authorized to delete this reservation.'
+        );
 
-    // Delete reservation.
-    $reservation->delete();
+        $reservation->delete();
 
-    return response()->json([
-        'message' => 'Reservation successfully deleted.',
-    ], 200);
-}};
+        return response()->json([
+            'message' => 'Reservation successfully deleted.',
+        ], 200);
+    }
+
+    /**
+     * PUT /api/v1/reservations/{id}
+     *
+     * Replace editable reservation attributes.
+     * All editable fields are required.
+     */
+    public function replace(
+        ReplaceReservationRequest $request,
+        int $id
+    ): JsonResponse {
+
+        // Find reservation or return 404.
+        $reservation = Reservation::findOrFail($id);
+
+        // Only owner, Staff or Admin can update.
+        abort_unless(
+            (int) $reservation->user_id ===
+                (int) $request->user()->id ||
+            in_array(
+                $request->user()->role,
+                ['staff', 'admin'],
+                true
+            ),
+            403,
+            'You are not authorized to update this reservation.'
+        );
+
+        // Map validated JSON fields to columns.
+        $attributes = $request->mappedAttributes();
+
+        // Replace the editable reservation fields.
+        $reservation->update($attributes);
+
+        // Refresh with the latest database values.
+        $reservation->refresh();
+
+        return response()->json([
+            'message' => 'Reservation successfully updated.',
+
+            'data' => (new ReservationResource(
+                $reservation
+            ))->resolve(),
+        ], 200);
+    }
+}

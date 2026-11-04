@@ -37,7 +37,6 @@ class StoreReservationRequest extends BaseReservationRequest
                 'min:3',
                 'max:255',
             ],
--
             'data.relationships.user.data.id' => [
                 'sometimes',
                 'integer',
