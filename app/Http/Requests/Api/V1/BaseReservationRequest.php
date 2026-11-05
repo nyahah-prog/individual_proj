@@ -7,7 +7,12 @@ use Illuminate\Foundation\Http\FormRequest;
 abstract class BaseReservationRequest extends FormRequest
 {
     /**
-     * Authorization is handled by JWT middleware.
+     * Determine whether the request can proceed
+     * to validation.
+     *
+     * Authentication is handled by JWT middleware.
+     * Reservation ownership and permissions are
+     * checked using ReservationPolicy.
      */
     public function authorize(): bool
     {
@@ -16,19 +21,43 @@ abstract class BaseReservationRequest extends FormRequest
 
     /**
      * Convert validated JSON API attributes
-     * into Reservation database columns.
+     * into Reservation database column names.
+     *
+     * JSON fields:
+     * resourceId -> resource_id
+     * purpose    -> purpose
+     *
+     * Supports:
+     * POST  - Creating reservations
+     * PUT   - Replacing reservation fields
+     * PATCH - Updating selected fields
+     *
+     * The user_id is not accepted from the client.
+     * It is assigned using the authenticated user
+     * when creating a reservation.
      */
     public function mappedAttributes(): array
     {
+        // Get validated request data.
         $validated = $this->validated();
 
-        $attributes = $validated['data']['attributes'];
+        // Extract reservation attributes.
+        $attributes = $validated['data']['attributes'] ?? [];
 
-        return [
-            'resource_id' => $attributes['resourceId'],
-            'purpose' => $attributes['purpose'],
-            'user_id' => $validated['data']['relationships']['user']['data']['id']
-                ?? null,
-        ];
+        // Prepare the database attributes.
+        $mapped = [];
+
+        // Map resource ID if provided.
+        if (array_key_exists('resourceId', $attributes)) {
+            $mapped['resource_id'] = $attributes['resourceId'];
+        }
+
+        // Map purpose if provided.
+        if (array_key_exists('purpose', $attributes)) {
+            $mapped['purpose'] = $attributes['purpose'];
+        }
+
+        // Return only submitted and validated fields.
+        return $mapped;
     }
 }

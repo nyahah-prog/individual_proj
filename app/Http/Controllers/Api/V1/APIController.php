@@ -3,10 +3,15 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\User;
+use App\Traits\ApiResponses;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 class APIController extends Controller
 {
+    use ApiResponses;
+
     /**
      * Check if a relationship is requested.
      *
@@ -18,7 +23,7 @@ class APIController extends Controller
     {
         $param = request()->query('include', '');
 
-        if (!is_string($param)) {
+        if (! is_string($param)) {
             return false;
         }
 
@@ -32,5 +37,34 @@ class APIController extends Controller
             $includes,
             true
         );
+    }
+
+    /**
+     * Check if the authenticated user has permission
+     * to perform an action on a specific model.
+     *
+     * Examples:
+     *
+     * $this->isAble('view', $reservation);
+     * $this->isAble('replace', $reservation);
+     * $this->isAble('update', $reservation);
+     * $this->isAble('delete', $reservation);
+     */
+    protected function isAble(
+        string $ability,
+        Model $model
+    ): bool {
+
+        // Get the authenticated JWT user.
+        $user = auth('api')->user();
+
+        // Reject unauthenticated requests.
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        // Check authorization using registered policy.
+        return Gate::forUser($user)
+            ->allows($ability, $model);
     }
 }

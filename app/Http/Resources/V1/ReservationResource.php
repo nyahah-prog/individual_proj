@@ -10,7 +10,7 @@ class ReservationResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'type' => 'reservation',
+            'type' => 'reservations',
             'id' => $this->id,
 
             'attributes' => [

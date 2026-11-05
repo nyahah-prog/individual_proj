@@ -7,8 +7,12 @@ class UpdateReservationRequest extends BaseReservationRequest
     /**
      * PATCH validation rules.
      *
-     * Only fields supplied by the client
-     * are validated.
+     * Only submitted fields are validated.
+     *
+     * A user can update:
+     * - resourceId only
+     * - purpose only
+     * - both fields
      */
     public function rules(): array
     {
@@ -47,29 +51,7 @@ class UpdateReservationRequest extends BaseReservationRequest
     }
 
     /**
-     * Map only submitted, validated fields.
-     */
-    public function mappedAttributes(): array
-    {
-        $validated = $this->validated();
-
-        $attributes = $validated['data']['attributes'] ?? [];
-
-        $mapped = [];
-
-        if (array_key_exists('resourceId', $attributes)) {
-            $mapped['resource_id'] = $attributes['resourceId'];
-        }
-
-        if (array_key_exists('purpose', $attributes)) {
-            $mapped['purpose'] = $attributes['purpose'];
-        }
-
-        return $mapped;
-    }
-
-    /**
-     * Custom validation messages.
+     * Custom validation error messages.
      */
     public function messages(): array
     {
