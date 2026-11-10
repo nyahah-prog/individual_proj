@@ -10,12 +10,22 @@ use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @group Users
+ *
+ * Manage user accounts. Admin only.
+ */
 class UserController extends APIController
 {
     /**
-     * GET /api/v1/users
+     * List users
      *
-     * List, filter, sort and paginate users (Admin only).
+     * @queryParam name string Search by name. Use * as a wildcard. Example: *Daniel*
+     * @queryParam email string Search by email. Use * as a wildcard. Example: *@example.com
+     * @queryParam role string Filter by role (comma list). Example: staff,admin
+     * @queryParam sort string Sort fields, prefix with - for descending. Example: -createdAt
+     * @queryParam include string Related data to include: reservations. Example: reservations
+     * @queryParam page integer Page number. Example: 1
      */
     public function index(UserFilter $filters): JsonResponse
     {
@@ -58,7 +68,7 @@ class UserController extends APIController
     }
 
     /**
-     * POST /api/v1/users
+     * Create a user
      */
     public function store(StoreUserRequest $request): JsonResponse
     {
@@ -81,7 +91,11 @@ class UserController extends APIController
     }
 
     /**
-     * GET /api/v1/users/{user}
+     * Show a user
+     *
+     * @urlParam user integer required The user ID. Example: 1
+     *
+     * @queryParam include string Related data to include: reservations. Example: reservations
      */
     public function show(User $user): JsonResponse
     {
@@ -103,7 +117,11 @@ class UserController extends APIController
     }
 
     /**
-     * PUT /api/v1/users/{user}
+     * Replace a user
+     *
+     * Every field is required.
+     *
+     * @urlParam user integer required The user ID. Example: 1
      */
     public function replace(ReplaceUserRequest $request, User $user): JsonResponse
     {
@@ -117,7 +135,11 @@ class UserController extends APIController
     }
 
     /**
-     * PATCH /api/v1/users/{user}
+     * Update a user
+     *
+     * Send only the fields to change.
+     *
+     * @urlParam user integer required The user ID. Example: 1
      */
     public function update(UpdateUserRequest $request, User $user): JsonResponse
     {
@@ -131,7 +153,9 @@ class UserController extends APIController
     }
 
     /**
-     * DELETE /api/v1/users/{user}
+     * Delete a user
+     *
+     * @urlParam user integer required The user ID. Example: 1
      */
     public function destroy(User $user): JsonResponse
     {

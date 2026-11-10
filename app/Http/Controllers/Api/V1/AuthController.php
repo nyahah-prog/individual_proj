@@ -9,8 +9,20 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * @group Authentication
+ *
+ * Register, log in and manage your JWT.
+ */
 class AuthController extends Controller
 {
+    /**
+     * Register
+     *
+     * Create a regular user account and receive an access token.
+     *
+     * @unauthenticated
+     */
     public function register(RegisterUserRequest $request): JsonResponse
     {
         $data = $request->validated();
@@ -33,6 +45,13 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /**
+     * Log in
+     *
+     * Returns an access_token. Paste it into the Authorization field (Bearer).
+     *
+     * @unauthenticated
+     */
     public function login(LoginUserRequest $request): JsonResponse
     {
         $credentials = $request->validated();
@@ -52,6 +71,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Current user
+     */
     public function me(): JsonResponse
     {
         return response()->json([
@@ -60,6 +82,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Log out
+     *
+     * Invalidates the current token.
+     */
     public function logout(): JsonResponse
     {
         Auth::guard('api')->logout();
@@ -69,6 +96,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Refresh token
+     *
+     * Returns a new access token.
+     */
     public function refresh(): JsonResponse
     {
         $token = Auth::guard('api')->refresh();

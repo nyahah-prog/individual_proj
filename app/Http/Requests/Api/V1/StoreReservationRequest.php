@@ -35,9 +35,12 @@ class StoreReservationRequest extends BaseReservationRequest
 
     /**
      * Validation rules for creating a reservation (deny by default).
+     * Null-safe so Scribe can read them with no logged-in user.
      */
     public function rules(): array
     {
+        $user = $this->user();
+
         $rules = [
             'data' => [
                 'required',
@@ -72,12 +75,12 @@ class StoreReservationRequest extends BaseReservationRequest
                 'sometimes',
                 'integer',
                 'exists:users,id',
-                'size:'.$this->user()->id,
+                'size:'.($user?->id ?? 0),
             ],
         ];
 
         // Only the broad ability lifts the restriction (Staff and Admin).
-        if ($this->user()->tokenCan(Abilities::CreateReservation)) {
+        if ($user?->tokenCan(Abilities::CreateReservation)) {
             $rules['data.relationships.user.data.id'] = [
                 'sometimes',
                 'integer',
@@ -119,6 +122,33 @@ class StoreReservationRequest extends BaseReservationRequest
             'data.relationships.user.data.id.exists' => 'The selected user does not exist.',
 
             'data.relationships.user.data.id.size' => 'You can only create reservations for yourself.',
+        ];
+    }
+
+    /**
+     * Body parameter descriptions and examples for Scribe.
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'data.type' => [
+                'description' => 'Must be "reservations".',
+                'example' => 'reservations',
+            ],
+            'data.attributes.resourceId' => [
+                'description' => 'ID of the resource to reserve.',
+                'example' => 1,
+            ],
+            'data.attributes.purpose' => [
+                'description' => 'Why the resource is being reserved (3 to 255 characters).',
+                'example' => 'Board meeting',
+            ],
+            'data.relationships.user.data.id' => [
+                'description' => 'Requester ID. Regular users may only use their own ID; Staff and Admin may use any. Defaults to the logged-in user.',
+                'example' => 1,
+            ],
         ];
     }
 }

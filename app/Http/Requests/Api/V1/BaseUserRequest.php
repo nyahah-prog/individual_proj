@@ -60,6 +60,37 @@ abstract class BaseUserRequest extends FormRequest
     }
 
     /**
+     * Body parameter descriptions and examples for Scribe.
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'data.type' => [
+                'description' => 'Optional. Must be "users".',
+                'example' => 'users',
+            ],
+            'data.attributes.name' => [
+                'description' => 'Full name.',
+                'example' => 'New Staff',
+            ],
+            'data.attributes.email' => [
+                'description' => 'Unique email address.',
+                'example' => 'staff@example.com',
+            ],
+            'data.attributes.role' => [
+                'description' => 'One of user, staff or admin. Defaults to user on create.',
+                'example' => 'staff',
+            ],
+            'data.attributes.password' => [
+                'description' => 'At least 8 characters.',
+                'example' => 'password123',
+            ],
+        ];
+    }
+
+    /**
      * Rules for the user's email, ignoring the current user on updates.
      *
      * @return list<mixed>

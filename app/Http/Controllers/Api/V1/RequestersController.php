@@ -8,10 +8,19 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @group Requesters
+ *
+ * Users who have reservations. Staff and Admin only.
+ */
 class RequestersController extends APIController
 {
     /**
-     * Display a listing of requesters.
+     * List requesters
+     *
+     * @queryParam name string Search by name. Example: Daniel
+     * @queryParam sort string Sort by id, name or createdAt (prefix - for descending). Example: name
+     * @queryParam include string Related data to include: reservations. Example: reservations
      *
      * Supports:
      * - Filtering
@@ -80,7 +89,11 @@ class RequestersController extends APIController
     }
 
     /**
-     * Display a specific requester.
+     * Show a requester
+     *
+     * @urlParam requester integer required The user ID. Example: 1
+     *
+     * @queryParam include string Related data to include: reservations. Example: reservations
      */
     public function show(
         Request $request,

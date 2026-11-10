@@ -11,12 +11,26 @@ use App\Models\Reservation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @group Reservations
+ *
+ * Create, view, update and delete reservations.
+ */
 class ReservationController extends APIController
 {
     /**
-     * GET /api/v1/reservations
+     * List reservations
      *
-     * List, filter, sort and paginate reservations.
+     * Paginated (15 per page). Regular users see only their own reservations; Staff and Admin see all.
+     *
+     * @queryParam status string Filter by status (comma list). Example: pending,approved
+     * @queryParam purpose string Search by purpose. Use * as a wildcard. Example: *meeting*
+     * @queryParam resourceId integer Filter by resource ID. Example: 1
+     * @queryParam userId integer Filter by requester ID. Example: 1
+     * @queryParam createdAt string A date or a date range (YYYY-MM-DD,YYYY-MM-DD). Example: 2026-11-01,2026-11-30
+     * @queryParam sort string Sort fields, prefix with - for descending. Example: -createdAt
+     * @queryParam include string Related data to include: user, resource. Example: user
+     * @queryParam page integer Page number. Example: 1
      */
     public function index(
         Request $request,
@@ -80,9 +94,9 @@ class ReservationController extends APIController
     }
 
     /**
-     * POST /api/v1/reservations
+     * Create a reservation
      *
-     * Create a reservation.
+     * Regular users may only create reservations for themselves.
      */
     public function store(
         StoreReservationRequest $request
@@ -124,9 +138,13 @@ class ReservationController extends APIController
     }
 
     /**
-     * GET /api/v1/reservations/{id}
+     * Show a reservation
      *
-     * View a specific reservation.
+     * Owner, Staff or Admin only.
+     *
+     * @urlParam id integer required The reservation ID. Example: 2
+     *
+     * @queryParam include string Related data to include: user, resource. Example: user
      */
     public function show(
         Request $request,
@@ -160,9 +178,11 @@ class ReservationController extends APIController
     }
 
     /**
-     * DELETE /api/v1/reservations/{id}
+     * Delete a reservation
      *
-     * Delete a reservation.
+     * Regular users may only delete their own reservations.
+     *
+     * @urlParam id integer required The reservation ID. Example: 2
      */
     public function destroy(
         Request $request,
@@ -186,9 +206,11 @@ class ReservationController extends APIController
     }
 
     /**
-     * PUT /api/v1/reservations/{id}
+     * Replace a reservation
      *
-     * Replace all editable reservation fields.
+     * Every field is required. Staff and Admin only.
+     *
+     * @urlParam id integer required The reservation ID. Example: 2
      */
     public function replace(
         ReplaceReservationRequest $request,
@@ -220,9 +242,11 @@ class ReservationController extends APIController
     }
 
     /**
-     * PATCH /api/v1/reservations/{id}
+     * Update a reservation
      *
-     * Update only the submitted reservation fields.
+     * Send only the fields to change. Regular users may only update their own reservations.
+     *
+     * @urlParam id integer required The reservation ID. Example: 2
      */
     public function update(
         UpdateReservationRequest $request,

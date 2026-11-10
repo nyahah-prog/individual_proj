@@ -12,13 +12,28 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @group User Reservations
+ *
+ * Reservations nested under one user. The requester comes from the URL.
+ */
 class UserReservationsController extends APIController
 {
     /**
-     * GET /api/v1/users/{user}/reservations
+     * List a user's reservations
      *
-     * Display reservations belonging to one user.
-     * Supports filtering, sorting, and pagination.
+     * Owner, Staff or Admin only.
+     *
+     * @urlParam user integer required The user ID. Example: 1
+     *
+     * @queryParam status string Filter by status (comma list). Example: pending,approved
+     * @queryParam purpose string Search by purpose. Use * as a wildcard. Example: *meeting*
+     * @queryParam resourceId integer Filter by resource ID. Example: 1
+     * @queryParam userId integer Filter by requester ID. Example: 1
+     * @queryParam createdAt string A date or a date range (YYYY-MM-DD,YYYY-MM-DD). Example: 2026-11-01,2026-11-30
+     * @queryParam sort string Sort fields, prefix with - for descending. Example: -createdAt
+     * @queryParam include string Related data to include: user, resource. Example: user
+     * @queryParam page integer Page number. Example: 1
      */
     public function index(
         Request $request,
@@ -97,7 +112,9 @@ class UserReservationsController extends APIController
     }
 
     /**
-     * POST /api/v1/users/{user}/reservations
+     * Create a reservation for a user
+     *
+     * @urlParam user integer required The user ID. Example: 1
      *
      * The requester comes from the URL. Regular users
      * may only use their own user ID (validated in the request).
@@ -140,7 +157,12 @@ class UserReservationsController extends APIController
     }
 
     /**
-     * PUT /api/v1/users/{user}/reservations/{reservation}
+     * Replace a user's reservation
+     *
+     * Staff and Admin only.
+     *
+     * @urlParam user integer required The user ID. Example: 1
+     * @urlParam reservation integer required The reservation ID. Example: 2
      *
      * Scoped binding returns 404 if the reservation
      * does not belong to the user.
@@ -169,7 +191,10 @@ class UserReservationsController extends APIController
     }
 
     /**
-     * PATCH /api/v1/users/{user}/reservations/{reservation}
+     * Update a user's reservation
+     *
+     * @urlParam user integer required The user ID. Example: 1
+     * @urlParam reservation integer required The reservation ID. Example: 2
      */
     public function update(
         UpdateReservationRequest $request,
@@ -195,7 +220,10 @@ class UserReservationsController extends APIController
     }
 
     /**
-     * DELETE /api/v1/users/{user}/reservations/{reservation}
+     * Delete a user's reservation
+     *
+     * @urlParam user integer required The user ID. Example: 1
+     * @urlParam reservation integer required The reservation ID. Example: 2
      */
     public function destroy(
         User $user,

@@ -66,7 +66,7 @@ class ReplaceReservationRequest extends BaseReservationRequest
         ];
 
         // Only the broad ability lifts the restriction (Staff and Admin).
-        if ($this->user()->tokenCan(Abilities::ReplaceReservation)) {
+        if ($this->user()?->tokenCan(Abilities::ReplaceReservation)) {
             $rules['data.relationships.user.data.id'] = [
                 'sometimes',
                 'integer',
@@ -75,6 +75,33 @@ class ReplaceReservationRequest extends BaseReservationRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * Body parameter descriptions and examples for Scribe.
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'data.type' => [
+                'description' => 'Must be "reservations".',
+                'example' => 'reservations',
+            ],
+            'data.attributes.resourceId' => [
+                'description' => 'Resource ID (required).',
+                'example' => 1,
+            ],
+            'data.attributes.purpose' => [
+                'description' => 'Purpose (required, 3 to 255 characters).',
+                'example' => 'Replaced purpose',
+            ],
+            'data.relationships.user.data.id' => [
+                'description' => 'Requester ID (optional).',
+                'example' => 1,
+            ],
+        ];
     }
 
     /**
