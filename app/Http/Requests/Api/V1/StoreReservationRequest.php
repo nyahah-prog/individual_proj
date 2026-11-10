@@ -9,6 +9,17 @@ class StoreReservationRequest extends BaseReservationRequest
      */
     public function rules(): array
     {
+        $userIdRules = [
+            'sometimes',
+            'integer',
+            'exists:users,id',
+        ];
+
+        // Regular users may only create reservations for themselves.
+        if (! $this->canManageAnyReservation()) {
+            $userIdRules[] = 'size:'.$this->user()->id;
+        }
+
         return [
             'data' => [
                 'required',
@@ -37,11 +48,7 @@ class StoreReservationRequest extends BaseReservationRequest
                 'min:3',
                 'max:255',
             ],
-            'data.relationships.user.data.id' => [
-                'sometimes',
-                'integer',
-                'exists:users,id',
-            ],
+            'data.relationships.user.data.id' => $userIdRules,
         ];
     }
 
@@ -74,6 +81,8 @@ class StoreReservationRequest extends BaseReservationRequest
             'data.relationships.user.data.id.integer' => 'The selected user must be a valid user ID.',
 
             'data.relationships.user.data.id.exists' => 'The selected user does not exist.',
+
+            'data.relationships.user.data.id.size' => 'You can only create reservations for yourself.',
         ];
     }
 }

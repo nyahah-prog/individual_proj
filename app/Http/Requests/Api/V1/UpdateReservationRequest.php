@@ -19,7 +19,7 @@ class UpdateReservationRequest extends BaseReservationRequest
         return [
             'data' => [
                 'required',
-                'array:type,attributes',
+                'array:type,attributes,relationships',
             ],
 
             'data.type' => [
@@ -28,10 +28,15 @@ class UpdateReservationRequest extends BaseReservationRequest
             ],
 
             'data.attributes' => [
-                'required',
+                'required_without:data.relationships',
                 'array:resourceId,purpose',
                 'min:1',
             ],
+
+            // Only Staff and Admin may change the requester.
+            'data.relationships.user.data.id' => $this->canManageAnyReservation()
+                ? ['sometimes', 'integer', 'exists:users,id']
+                : ['prohibited'],
 
             'data.attributes.resourceId' => [
                 'sometimes',
@@ -62,7 +67,13 @@ class UpdateReservationRequest extends BaseReservationRequest
 
             'data.type.in' => 'The type must be reservations.',
 
-            'data.attributes.required' => 'Reservation attributes are required.',
+            'data.attributes.required_without' => 'Reservation attributes are required.',
+
+            'data.attributes.array' => 'Only resourceId and purpose can be updated.',
+
+            'data.relationships.user.data.id.prohibited' => 'You are not allowed to change the requester of a reservation.',
+
+            'data.relationships.user.data.id.exists' => 'The selected user does not exist.',
 
             'data.attributes.min' => 'Please provide at least one field to update.',
 

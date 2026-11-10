@@ -14,7 +14,7 @@ class ReplaceReservationRequest extends BaseReservationRequest
         return [
             'data' => [
                 'required',
-                'array:type,attributes',
+                'array:type,attributes,relationships',
             ],
 
             'data.type' => [
@@ -39,6 +39,11 @@ class ReplaceReservationRequest extends BaseReservationRequest
                 'min:3',
                 'max:255',
             ],
+
+            // Only Staff and Admin may change the requester.
+            'data.relationships.user.data.id' => $this->canManageAnyReservation()
+                ? ['sometimes', 'integer', 'exists:users,id']
+                : ['prohibited'],
         ];
     }
 
@@ -67,6 +72,10 @@ class ReplaceReservationRequest extends BaseReservationRequest
             'data.attributes.purpose.min' => 'The purpose must contain at least 3 characters.',
 
             'data.attributes.purpose.max' => 'The purpose must not exceed 255 characters.',
+
+            'data.relationships.user.data.id.prohibited' => 'You are not allowed to change the requester of a reservation.',
+
+            'data.relationships.user.data.id.exists' => 'The selected user does not exist.',
         ];
     }
 }

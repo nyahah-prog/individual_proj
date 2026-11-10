@@ -97,13 +97,13 @@ class ReservationController extends APIController
 
         $attributes = $request->mappedAttributes();
 
-        $reservation = $request->user()
-            ->reservations()
-            ->create([
-                'resource_id' => $attributes['resource_id'],
-                'purpose' => $attributes['purpose'],
-                'status' => 'pending',
-            ]);
+        // Default the requester to the authenticated user.
+        $reservation = Reservation::create([
+            'resource_id' => $attributes['resource_id'],
+            'user_id' => $attributes['user_id'] ?? $request->user()->id,
+            'purpose' => $attributes['purpose'],
+            'status' => 'pending',
+        ]);
 
         $location = route(
             'reservations.show',
