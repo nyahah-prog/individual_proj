@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use App\Permissions\V1\Abilities;
 use Illuminate\Foundation\Http\FormRequest;
 
 abstract class BaseReservationRequest extends FormRequest
@@ -18,14 +17,6 @@ abstract class BaseReservationRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
-    }
-
-    /**
-     * Check if the token can manage any user's reservations.
-     */
-    protected function canManageAnyReservation(): bool
-    {
-        return (bool) $this->user()?->tokenCan(Abilities::UpdateReservation);
     }
 
     /**

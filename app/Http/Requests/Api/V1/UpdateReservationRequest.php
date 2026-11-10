@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Permissions\V1\Abilities;
+
 class UpdateReservationRequest extends BaseReservationRequest
 {
     /**
@@ -16,7 +18,7 @@ class UpdateReservationRequest extends BaseReservationRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'data' => [
                 'required',
                 'array:type,attributes,relationships',
@@ -33,10 +35,8 @@ class UpdateReservationRequest extends BaseReservationRequest
                 'min:1',
             ],
 
-            // Only Staff and Admin may change the requester.
-            'data.relationships.user.data.id' => $this->canManageAnyReservation()
-                ? ['sometimes', 'integer', 'exists:users,id']
-                : ['prohibited'],
+            // Default: nobody may change the requester.
+            'data.relationships.user.data.id' => ['prohibited'],
 
             'data.attributes.resourceId' => [
                 'sometimes',
@@ -53,6 +53,17 @@ class UpdateReservationRequest extends BaseReservationRequest
                 'max:255',
             ],
         ];
+
+        // Only the broad ability lifts the restriction (Staff and Admin).
+        if ($this->user()->tokenCan(Abilities::UpdateReservation)) {
+            $rules['data.relationships.user.data.id'] = [
+                'sometimes',
+                'integer',
+                'exists:users,id',
+            ];
+        }
+
+        return $rules;
     }
 
     /**

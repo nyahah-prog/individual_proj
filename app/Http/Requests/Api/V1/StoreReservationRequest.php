@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Permissions\V1\Abilities;
+
 class StoreReservationRequest extends BaseReservationRequest
 {
     /**
@@ -31,20 +33,12 @@ class StoreReservationRequest extends BaseReservationRequest
         $this->merge(['data' => $data]);
     }
 
+    /**
+     * Validation rules for creating a reservation (deny by default).
+     */
     public function rules(): array
     {
-        $userIdRules = [
-            'sometimes',
-            'integer',
-            'exists:users,id',
-        ];
-
-        // Regular users may only create reservations for themselves.
-        if (! $this->canManageAnyReservation()) {
-            $userIdRules[] = 'size:'.$this->user()->id;
-        }
-
-        return [
+        $rules = [
             'data' => [
                 'required',
                 'array',
@@ -72,8 +66,26 @@ class StoreReservationRequest extends BaseReservationRequest
                 'min:3',
                 'max:255',
             ],
-            'data.relationships.user.data.id' => $userIdRules,
+
+            // Default: the requester must be the logged-in user.
+            'data.relationships.user.data.id' => [
+                'sometimes',
+                'integer',
+                'exists:users,id',
+                'size:'.$this->user()->id,
+            ],
         ];
+
+        // Only the broad ability lifts the restriction (Staff and Admin).
+        if ($this->user()->tokenCan(Abilities::CreateReservation)) {
+            $rules['data.relationships.user.data.id'] = [
+                'sometimes',
+                'integer',
+                'exists:users,id',
+            ];
+        }
+
+        return $rules;
     }
 
     /**

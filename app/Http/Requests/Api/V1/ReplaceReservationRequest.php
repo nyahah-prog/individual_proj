@@ -32,7 +32,7 @@ class ReplaceReservationRequest extends BaseReservationRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'data' => [
                 'required',
                 'array:type,attributes,relationships',
@@ -61,11 +61,20 @@ class ReplaceReservationRequest extends BaseReservationRequest
                 'max:255',
             ],
 
-            // Only Staff and Admin may change the requester.
-            'data.relationships.user.data.id' => $this->canManageAnyReservation()
-                ? ['sometimes', 'integer', 'exists:users,id']
-                : ['prohibited'],
+            // Default: nobody may change the requester.
+            'data.relationships.user.data.id' => ['prohibited'],
         ];
+
+        // Only the broad ability lifts the restriction (Staff and Admin).
+        if ($this->user()->tokenCan(Abilities::ReplaceReservation)) {
+            $rules['data.relationships.user.data.id'] = [
+                'sometimes',
+                'integer',
+                'exists:users,id',
+            ];
+        }
+
+        return $rules;
     }
 
     /**
