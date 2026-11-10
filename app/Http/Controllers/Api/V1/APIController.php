@@ -52,7 +52,7 @@ class APIController extends Controller
      */
     protected function isAble(
         string $ability,
-        Model $model
+        Model|string $model
     ): bool {
 
         // Get the authenticated JWT user.

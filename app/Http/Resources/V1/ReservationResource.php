@@ -32,31 +32,44 @@ class ReservationResource extends JsonResource
                 'updatedAt' => $this->updated_at,
             ],
 
-            'includes' => [
-                // Only included when ?include=user.
-                'requester' => $this->whenLoaded(
-                    'user',
-                    fn () => $this->user ? [
-                        'id' => $this->user->id,
-                        'name' => $this->user->name,
-                    ] : null
-                ),
+            // Absent unless ?include= is used.
+            'includes' => $this->when(
+                $request->query('include'),
+                [
+                    // Only included when ?include=user or requester.
+                    'requester' => $this->whenLoaded(
+                        'user',
+                        fn () => $this->user ? [
+                            'id' => $this->user->id,
+                            'name' => $this->user->name,
+                            'email' => $this->user->email,
+                            'links' => [
+                                'self' => route('requesters.show', [
+                                    'requester' => $this->user->id,
+                                ]),
+                            ],
+                        ] : null
+                    ),
 
-                // Only included when ?include=resource.
-                'resource' => $this->whenLoaded(
-                    'resource',
-                    fn () => $this->resource ? [
-                        'id' => $this->resource->id,
-                        'name' => $this->resource->name,
-                    ] : null
-                ),
-            ],
+                    // Only included when ?include=resource.
+                    'resource' => $this->whenLoaded(
+                        'resource',
+                        fn () => $this->resource ? [
+                            'id' => $this->resource->id,
+                            'name' => $this->resource->name,
+                        ] : null
+                    ),
+                ]
+            ),
 
             'links' => [
                 'self' => route(
                     'reservations.show',
                     ['id' => $this->id]
                 ),
+                'requester' => route('requesters.show', [
+                    'requester' => $this->user_id,
+                ]),
             ],
         ];
     }

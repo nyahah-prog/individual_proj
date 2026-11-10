@@ -39,7 +39,7 @@ class ReservationController extends APIController
         }
 
         // Optional relationships.
-        if ($this->include('user')) {
+        if ($this->include('user') || $this->include('requester')) {
             $query->with('user');
         }
 
@@ -88,6 +88,13 @@ class ReservationController extends APIController
         StoreReservationRequest $request
     ): JsonResponse {
 
+        // Token ability: create any, or create own.
+        abort_unless(
+            $this->isAble('store', Reservation::class),
+            403,
+            'You are not authorized to create a reservation.'
+        );
+
         $attributes = $request->mappedAttributes();
 
         $reservation = $request->user()
@@ -130,18 +137,12 @@ class ReservationController extends APIController
 
         // Only Owner, Staff or Admin.
         abort_unless(
-            (int) $reservation->user_id ===
-                (int) $request->user()->id ||
-            in_array(
-                $request->user()->role,
-                ['staff', 'admin'],
-                true
-            ),
+            $this->isAble('view', $reservation),
             403,
             'You are not authorized to view this reservation.'
         );
 
-        if ($this->include('user')) {
+        if ($this->include('user') || $this->include('requester')) {
             $reservation->load('user');
         }
 
@@ -170,15 +171,9 @@ class ReservationController extends APIController
 
         $reservation = Reservation::findOrFail($id);
 
-        // Only Owner, Staff or Admin.
+        // Token ability: delete any, or delete own.
         abort_unless(
-            (int) $reservation->user_id ===
-                (int) $request->user()->id ||
-            in_array(
-                $request->user()->role,
-                ['staff', 'admin'],
-                true
-            ),
+            $this->isAble('delete', $reservation),
             403,
             'You are not authorized to delete this reservation.'
         );
@@ -202,15 +197,9 @@ class ReservationController extends APIController
 
         $reservation = Reservation::findOrFail($id);
 
-        // Only Owner, Staff or Admin.
+        // Token ability: replace (Staff and Admin only).
         abort_unless(
-            (int) $reservation->user_id ===
-                (int) $request->user()->id ||
-            in_array(
-                $request->user()->role,
-                ['staff', 'admin'],
-                true
-            ),
+            $this->isAble('replace', $reservation),
             403,
             'You are not authorized to replace this reservation.'
         );
@@ -243,15 +232,9 @@ class ReservationController extends APIController
         // Find the reservation or return 404.
         $reservation = Reservation::findOrFail($id);
 
-        // Only Owner, Staff or Admin.
+        // Token ability: update any, or update own.
         abort_unless(
-            (int) $reservation->user_id ===
-                (int) $request->user()->id ||
-            in_array(
-                $request->user()->role,
-                ['staff', 'admin'],
-                true
-            ),
+            $this->isAble('update', $reservation),
             403,
             'You are not authorized to update this reservation.'
         );

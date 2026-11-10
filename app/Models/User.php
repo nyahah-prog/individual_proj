@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Http\Filters\V1\QueryFilter;
+use App\Permissions\V1\Abilities;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -85,6 +86,18 @@ class User extends Authenticatable implements JWTSubject
      */
     public function getJWTCustomClaims(): array
     {
-        return [];
+        return [
+            'abilities' => Abilities::getAbilities($this),
+        ];
+    }
+
+    /**
+     * Check if the current JWT contains an ability.
+     */
+    public function tokenCan(string $ability): bool
+    {
+        $abilities = auth('api')->payload()->get('abilities') ?? [];
+
+        return in_array($ability, (array) $abilities, true);
     }
 }

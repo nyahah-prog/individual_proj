@@ -1,14 +1,14 @@
-
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Traits\ApiResponses;
 use App\Models\Resource;
+use App\Traits\ApiResponses;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 // LESSON 5 - API RESPONSE
 Route::get('/ping', function () {
-    return (new class {
+    return (new class
+    {
         use ApiResponses;
 
         public function run()
@@ -18,7 +18,7 @@ Route::get('/ping', function () {
                 [
                     'system' => 'Reservation Management System',
                     'version' => 'v1',
-                    'status' => 'running'
+                    'status' => 'running',
                 ]
             );
         }

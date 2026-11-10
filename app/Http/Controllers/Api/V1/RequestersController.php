@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\RequesterFilter;
-use App\Http\Resources\V1\UserResource;
+use App\Http\Resources\V1\RequesterResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -57,7 +57,7 @@ class RequestersController extends APIController
         return response()->json([
             'message' => 'Requesters retrieved successfully',
 
-            'data' => UserResource::collection(
+            'data' => RequesterResource::collection(
                 $requesters
             )->resolve(),
 
@@ -110,7 +110,7 @@ class RequestersController extends APIController
         return response()->json([
             'message' => 'Requester retrieved successfully',
 
-            'data' => (new UserResource(
+            'data' => (new RequesterResource(
                 $requester
             ))->resolve(),
         ]);

@@ -18,12 +18,15 @@ class RequesterResource extends JsonResource
                 'email' => $this->email,
             ],
 
-            // Only included when reservations are loaded.
-            'includes' => [
-                'reservations' => ReservationResource::collection(
-                    $this->whenLoaded('reservations')
-                ),
-            ],
+            // Absent unless ?include=reservations is used.
+            'includes' => $this->when(
+                $request->query('include'),
+                [
+                    'reservations' => ReservationResource::collection(
+                        $this->whenLoaded('reservations')
+                    ),
+                ]
+            ),
 
             'links' => [
                 'self' => route('requesters.show', [

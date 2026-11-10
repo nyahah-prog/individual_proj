@@ -41,7 +41,7 @@ class ReservationFilter extends QueryFilter
             fn ($status) => $status !== ''
         ));
 
-        if (!empty($statuses)) {
+        if (! empty($statuses)) {
             $this->builder->whereIn(
                 'status',
                 $statuses
@@ -77,13 +77,20 @@ class ReservationFilter extends QueryFilter
 
     /**
      * Search reservations by purpose.
+     *
+     * Use * as a wildcard: ?purpose=*meeting*
+     * Without a wildcard it matches substrings.
      */
     protected function purpose(string $value): void
     {
+        $pattern = str_contains($value, '*')
+            ? str_replace('*', '%', $value)
+            : '%'.$value.'%';
+
         $this->builder->where(
             'purpose',
             'LIKE',
-            '%' . $value . '%'
+            $pattern
         );
     }
 
