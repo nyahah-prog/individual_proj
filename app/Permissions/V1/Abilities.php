@@ -22,6 +22,17 @@ final class Abilities
 
     public const DeleteOwnReservation = 'reservation:own:delete';
 
+    // Manage users (Admin only).
+    public const ViewUser = 'user:view';
+
+    public const CreateUser = 'user:create';
+
+    public const UpdateUser = 'user:update';
+
+    public const ReplaceUser = 'user:replace';
+
+    public const DeleteUser = 'user:delete';
+
     /**
      * Abilities stored in the user's JWT.
      *
@@ -29,13 +40,26 @@ final class Abilities
      */
     public static function getAbilities(User $user): array
     {
-        if (in_array($user->role, ['staff', 'admin'], true)) {
+        $reservationAbilities = [
+            self::CreateReservation,
+            self::UpdateReservation,
+            self::ReplaceReservation,
+            self::DeleteReservation,
+        ];
+
+        if ($user->role === 'admin') {
             return [
-                self::CreateReservation,
-                self::UpdateReservation,
-                self::ReplaceReservation,
-                self::DeleteReservation,
+                ...$reservationAbilities,
+                self::ViewUser,
+                self::CreateUser,
+                self::UpdateUser,
+                self::ReplaceUser,
+                self::DeleteUser,
             ];
+        }
+
+        if ($user->role === 'staff') {
+            return $reservationAbilities;
         }
 
         return [

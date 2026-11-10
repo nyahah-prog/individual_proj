@@ -14,6 +14,31 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'type' => 'users',
+            'id' => $this->id,
+
+            'attributes' => [
+                'name' => $this->name,
+                'email' => $this->email,
+                'role' => $this->role,
+                'createdAt' => $this->created_at,
+                'updatedAt' => $this->updated_at,
+            ],
+
+            // Absent unless ?include=reservations is used.
+            'includes' => $this->when(
+                $request->query('include'),
+                [
+                    'reservations' => ReservationResource::collection(
+                        $this->whenLoaded('reservations')
+                    ),
+                ]
+            ),
+
+            'links' => [
+                'self' => route('users.show', ['user' => $this->id]),
+            ],
+        ];
     }
 }

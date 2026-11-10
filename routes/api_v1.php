@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\RequestersController;
 use App\Http\Controllers\Api\V1\ReservationController;
+use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserReservationsController;
 use Illuminate\Support\Facades\Route;
 
@@ -131,6 +132,27 @@ Route::middleware('auth:api')->group(function () {
     ])
         ->scopeBindings()
         ->name('users.reservations.update');
+
+    // ======================================
+    // USER MANAGEMENT (ADMIN ONLY)
+    // ======================================
+
+    Route::apiResource(
+        'users',
+        UserController::class
+    )->except(['update']);
+
+    // PUT - Replace a user.
+    Route::put('/users/{user}', [
+        UserController::class,
+        'replace',
+    ])->name('users.replace');
+
+    // PATCH - Partially update a user.
+    Route::patch('/users/{user}', [
+        UserController::class,
+        'update',
+    ])->name('users.update');
 
     // ======================================
     // REQUESTER MANAGEMENT
