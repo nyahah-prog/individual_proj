@@ -2,8 +2,29 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Permissions\V1\Abilities;
+use Illuminate\Auth\Access\AuthorizationException;
+
 class ReplaceReservationRequest extends BaseReservationRequest
 {
+    /**
+     * Only tokens with the replace ability may use PUT.
+     *
+     * Runs before validation, so regular users get 403, not 422.
+     */
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->tokenCan(Abilities::ReplaceReservation);
+    }
+
+    /**
+     * 403 response with a clear message.
+     */
+    protected function failedAuthorization(): void
+    {
+        throw new AuthorizationException('You are not authorized to replace this reservation.');
+    }
+
     /**
      * Validation rules for replacing a reservation.
      *

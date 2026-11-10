@@ -112,7 +112,25 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource(
         'users.reservations',
         UserReservationsController::class
-    )->only(['index']);
+    )->only(['index', 'store', 'destroy'])->scoped([
+        'reservation' => 'id',
+    ]);
+
+    // PUT - Replace a user's reservation.
+    Route::put('/users/{user}/reservations/{reservation}', [
+        UserReservationsController::class,
+        'replace',
+    ])
+        ->scopeBindings()
+        ->name('users.reservations.replace');
+
+    // PATCH - Partially update a user's reservation.
+    Route::patch('/users/{user}/reservations/{reservation}', [
+        UserReservationsController::class,
+        'update',
+    ])
+        ->scopeBindings()
+        ->name('users.reservations.update');
 
     // ======================================
     // REQUESTER MANAGEMENT

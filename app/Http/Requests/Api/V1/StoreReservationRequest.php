@@ -7,6 +7,30 @@ class StoreReservationRequest extends BaseReservationRequest
     /**
      * Validation rules for creating a reservation.
      */
+    /**
+     * On nested routes (/users/{user}/reservations),
+     * the requester comes from the URL.
+     */
+    protected function prepareForValidation(): void
+    {
+        $routeUser = $this->route('user');
+
+        if ($routeUser === null) {
+            return;
+        }
+
+        $data = $this->input('data', []);
+
+        if (! is_array($data)) {
+            return;
+        }
+
+        $data['type'] ??= 'reservations';
+        $data['relationships']['user']['data']['id'] = (int) (is_object($routeUser) ? $routeUser->id : $routeUser);
+
+        $this->merge(['data' => $data]);
+    }
+
     public function rules(): array
     {
         $userIdRules = [
