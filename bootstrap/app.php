@@ -1,7 +1,7 @@
 
 <?php
 
-use Illuminate\Auth\AuthenticationException;
+use App\Exceptions\Handler;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,11 +30,10 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (AuthenticationException $exception, Request $request) {
+        // Every API error uses the same JSON format.
+        $exceptions->render(function (Throwable $exception, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json([
-                    'message' => 'Unauthenticated.',
-                ], 401);
+                return (new Handler)->render($exception, $request);
             }
         });
     })->create();
